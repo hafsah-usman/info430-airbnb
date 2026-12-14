@@ -3,6 +3,12 @@
 Build a working web app on 5,500 real Airbnb listings (photos, prices, reviews, neighborhoods).
 You bring the idea. An AI agent writes the code. Everything runs in your browser: nothing to install, no VPN.
 
+## CityStay: budget-friendly city trips
+
+CityStay is for travelers planning a city trip on a budget. Search Airbnb listings by city and set a maximum nightly price with the slider. The search reads from `sample_airbnb.listingsAndReviews`, matches the city's `address.market`, and sorts matching stays by price.
+
+To run it locally, copy `.env.example` to `.env`, add your MongoDB connection settings, then run `npm install` and `npm start`. Open the URL printed in the terminal (usually `http://localhost:3000`). Run `npm run check` to confirm that the configured database is reachable.
+
 ## What you turn in
 
 | | Who | Due | What |

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5f0">
+    <title>CityStay — find your city stay</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="CityStay home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>citystay</span>
+      </a>
+      <span class="header-note">Better trips start with a smart stay.</span>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow">YOUR CITY, YOUR BUDGET</p>
+        <h1>Find a place to land,<br>not a way to overspend.</h1>
+        <p class="intro-copy">Explore stays by city and set a nightly price that works for you.</p>
+      </section>
+
+      <section class="search-panel" aria-label="Search stays">
+        <form id="search-form">
+          <label class="city-field" for="city">
+            <span class="field-label">City</span>
+            <input id="city" name="city" type="search" placeholder="Try Porto" autocomplete="off">
+          </label>
+          <label class="price-field" for="max-price">
+            <span class="price-heading">
+              <span class="field-label">Max price per night</span>
+              <span id="price-value" class="price-value">$250</span>
+            </span>
+            <input id="max-price" name="maxPrice" type="range" min="0" max="1000" step="25" value="250">
+            <span class="range-ends"><span>$0</span><span>$1,000+</span></span>
+          </label>
+          <button class="search-button" type="submit">Search stays <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+
+      <section class="results-section">
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">MADE FOR YOUR NEXT CITY BREAK</p>
+            <h2>Stays that fit</h2>
+          </div>
+          <p id="result-count" class="result-count" aria-live="polite"></p>
+        </div>
+        <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+        <div id="listing-grid" class="listing-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>CityStay</span>
+      <span>Thoughtful stays for budget-minded travelers.</span>
+    </footer>
+  </body>
+</html>

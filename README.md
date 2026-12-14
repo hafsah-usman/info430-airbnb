@@ -5,7 +5,11 @@ You bring the idea. An AI agent writes the code. Everything runs in your browser
 
 ## CityStay: budget-friendly city trips
 
-CityStay is for travelers planning a city trip on a budget. Search Airbnb listings by city and set a maximum nightly price with the slider. The search reads from `sample_airbnb.listingsAndReviews`, matches the city's `address.market`, and sorts matching stays by price.
+CityStay is for travelers planning a city trip on a budget. Search Airbnb listings by city and set a maximum nightly price with the slider. Save a stay with **Save to my trip list**, then open **My trip list** to review or remove saved stays.
+
+The search reads from `sample_airbnb.listingsAndReviews`, matches the city's `address.market`, and sorts matching stays by price. Saved stays are stored in the team's `${TEAM}_trips` collection in `APP_DB` (default: `info430_apps`); only a small listing snapshot is saved, not the reviews. `GET /api/listings` powers search, while `POST /api/trips`, `GET /api/trips`, and `DELETE /api/trips/:listingId` manage saved stays.
+
+To check a saved price by hand, open the team's trip collection in MongoDB Compass or Atlas and compare its `price` to the listing card. The search slider limits the database query to prices at or below its selected maximum.
 
 To run it locally, copy `.env.example` to `.env`, add your MongoDB connection settings, then run `npm install` and `npm start`. Open the URL printed in the terminal (usually `http://localhost:3000`). Run `npm run check` to confirm that the configured database is reachable.
 

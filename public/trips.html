@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5f0">
+    <title>My trip list — CityStay</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body data-page="trips">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="CityStay home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>citystay</span>
+      </a>
+      <a class="trips-link" href="/">Browse stays <span aria-hidden="true">→</span></a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow">YOUR NEXT CITY BREAK</p>
+        <h1>Your trip, taking shape.</h1>
+        <p class="intro-copy">Keep your favorite budget-friendly stays together in one place.</p>
+      </section>
+
+      <section class="results-section">
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">SAVED FOR LATER</p>
+            <h2>My trip list</h2>
+          </div>
+          <p id="result-count" class="result-count" aria-live="polite"></p>
+        </div>
+        <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+        <div id="listing-grid" class="listing-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>CityStay</span>
+      <span>Thoughtful stays for budget-minded travelers.</span>
+    </footer>
+  </body>
+</html>

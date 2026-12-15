@@ -9,6 +9,8 @@ CityStay is for travelers planning a city trip on a budget. Search Airbnb listin
 
 The search reads from `sample_airbnb.listingsAndReviews`, matches the city's `address.market`, and sorts matching stays by price. Saved stays are stored in the team's `${TEAM}_trips` collection in `APP_DB` (default: `info430_apps`); only a small listing snapshot is saved, not the reviews. `GET /api/listings` powers search, while `POST /api/trips`, `GET /api/trips`, and `DELETE /api/trips/:listingId` manage saved stays.
 
+**City insights** (`/insights`) is the team's database challenge: a dashboard fed by MongoDB aggregation pipelines. Pick a city to see the average nightly price per neighborhood (`$group` on `address.government_area`, neighborhoods with 3+ listings) and a price histogram (`$bucket` into 10 equal-width price ranges plus an overflow bar). The bin width comes from the city's 90th-percentile price (`$percentile`), and prices are shown in each city's local currency because that is how `sample_airbnb` stores them. Each chart has a **Show the MongoDB pipeline** toggle and a table view. Routes: `GET /api/insights/cities`, `GET /api/insights?city=Porto`.
+
 To check a saved price by hand, open the team's trip collection in MongoDB Compass or Atlas and compare its `price` to the listing card. The search slider limits the database query to prices at or below its selected maximum.
 
 To run it locally, copy `.env.example` to `.env`, add your MongoDB connection settings, then run `npm install` and `npm start`. Open the URL printed in the terminal (usually `http://localhost:3000`). Run `npm run check` to confirm that the configured database is reachable.

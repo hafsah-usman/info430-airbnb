@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5f0">
+    <title>City insights — CityStay</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/insights.js" defer></script>
+  </head>
+  <body data-page="insights">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="CityStay home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>citystay</span>
+      </a>
+      <nav class="site-nav">
+        <a class="trips-link" href="/">Browse Stays</a>
+        <a class="trips-link" href="/trips">My Trip List <span aria-hidden="true">→</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow">KNOW BEFORE YOU BOOK</p>
+        <h1>Where your budget<br>goes further.</h1>
+        <p class="intro-copy">See which neighborhoods cost the most and what a typical night costs in each city.</p>
+      </section>
+
+      <section class="search-panel insights-controls" aria-label="Choose a city">
+        <label class="city-field" for="insights-city">
+          <span class="field-label">City</span>
+          <select id="insights-city"></select>
+        </label>
+        <div class="stat-row" id="stat-row" aria-live="polite"></div>
+      </section>
+
+      <p id="status-message" class="status-message insights-status" role="status" aria-live="polite"></p>
+
+      <section class="chart-card" aria-labelledby="neighborhood-title">
+        <p class="eyebrow">AVERAGE PRICE PER NIGHT</p>
+        <h2 id="neighborhood-title">By neighborhood</h2>
+        <p class="chart-note" id="neighborhood-note"></p>
+        <div id="neighborhood-chart" class="hbar-chart"></div>
+        <details class="data-details">
+          <summary>Show as a table</summary>
+          <div id="neighborhood-table"></div>
+        </details>
+        <details class="data-details">
+          <summary>Show the MongoDB pipeline</summary>
+          <pre id="neighborhood-pipeline"></pre>
+        </details>
+      </section>
+
+      <section class="chart-card" aria-labelledby="histogram-title">
+        <p class="eyebrow">PRICE DISTRIBUTION</p>
+        <h2 id="histogram-title">How many listings at each price</h2>
+        <p class="chart-note" id="histogram-note"></p>
+        <div id="histogram-chart" class="histogram"></div>
+        <details class="data-details">
+          <summary>Show as a table</summary>
+          <div id="histogram-table"></div>
+        </details>
+        <details class="data-details">
+          <summary>Show the MongoDB pipeline</summary>
+          <pre id="histogram-pipeline"></pre>
+        </details>
+      </section>
+    </main>
+
+    <div id="chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
+
+    <footer class="site-footer">
+      <span>CityStay</span>
+      <span>Thoughtful stays for budget-minded travelers.</span>
+    </footer>
+  </body>
+</html>

@@ -5,9 +5,9 @@ const express = require('express');
 const { Decimal128, MongoClient } = require('mongodb');
 
 const app = express();
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 4000;
 const listingsCollectionName = 'listingsAndReviews';
-const defaultMaxPrice = 250;
+const defaultMaxPrice = 30;
 const listingProjection = {
   name: 1,
   address: 1,
@@ -71,10 +71,12 @@ function escapeRegex(value) {
 function toListingCard(listing) {
   const rawRating = listing.review_scores?.review_scores_rating;
   const rating = rawRating === undefined || rawRating === null ? null : Number(rawRating);
+  const city = listing.address?.market || 'City not listed';
   return {
     id: String(listing._id),
     name: listing.name || 'Airbnb listing',
-    city: listing.address?.market || 'City not listed',
+    city,
+    currency: currencyByMarket[city] || 'USD',
     propertyType: listing.property_type || 'Stay',
     pictureUrl: listing.images?.picture_url || '',
     price: Number(listing.price?.toString()),
@@ -87,6 +89,7 @@ function toSavedTripCard(trip) {
     id: trip.listingId,
     name: trip.name,
     city: trip.city,
+    currency: trip.currency || currencyByMarket[trip.city] || 'USD',
     propertyType: trip.propertyType,
     pictureUrl: trip.pictureUrl,
     price: trip.price,
@@ -175,6 +178,7 @@ app.post('/api/trips', async (req, res) => {
       listingId,
       name: card.name,
       city: card.city,
+      currency: card.currency,
       propertyType: card.propertyType,
       pictureUrl: card.pictureUrl,
       price: card.price,
@@ -216,6 +220,158 @@ app.delete('/api/trips/:listingId', async (req, res) => {
       error
     );
   }
+});
+
+// ---------- Insights dashboard ----------
+// Prices in sample_airbnb are in each city's local currency, so the dashboard
+// only compares prices within one city. This list is also the allowlist of cities.
+const currencyByMarket = {
+  Barcelona: 'EUR',
+  'Hong Kong': 'HKD',
+  Istanbul: 'TRY',
+  Kauai: 'USD',
+  Maui: 'USD',
+  Montreal: 'CAD',
+  'New York': 'USD',
+  Oahu: 'USD',
+  Porto: 'EUR',
+  'Rio De Janeiro': 'BRL',
+  Sydney: 'AUD',
+  'The Big Island': 'USD'
+};
+const priceAsNumber = { $toDouble: '$price' };
+const minListingsPerNeighborhood = 3;
+const histogramBins = 10;
+
+// Rounds a bin width to a friendly number such as 10, 20, 25, 50 or 100.
+function niceStep(rawStep) {
+  const magnitude = 10 ** Math.floor(Math.log10(rawStep));
+  const nice = [1, 2, 2.5, 5, 10].find(multiple => multiple * magnitude >= rawStep);
+  return nice * magnitude;
+}
+
+// Pipeline 1: headline numbers for the city, including the 90th percentile used to size the histogram.
+function citySummaryPipeline(city) {
+  return [
+    { $match: { 'address.market': city } },
+    {
+      $group: {
+        _id: null,
+        listings: { $sum: 1 },
+        avgPrice: { $avg: priceAsNumber },
+        medianPrice: { $median: { input: priceAsNumber, method: 'approximate' } },
+        p90Price: { $percentile: { input: priceAsNumber, p: [0.9], method: 'approximate' } }
+      }
+    },
+    {
+      $project: {
+        _id: 0,
+        listings: 1,
+        avgPrice: { $round: ['$avgPrice', 0] },
+        medianPrice: { $round: ['$medianPrice', 0] },
+        p90Price: { $arrayElemAt: ['$p90Price', 0] }
+      }
+    }
+  ];
+}
+
+// Pipeline 2: average nightly price per neighborhood (address.government_area).
+function neighborhoodPipeline(city) {
+  return [
+    { $match: { 'address.market': city, 'address.government_area': { $nin: ['', null] } } },
+    {
+      $group: {
+        _id: '$address.government_area',
+        avgPrice: { $avg: priceAsNumber },
+        listings: { $sum: 1 }
+      }
+    },
+    { $match: { listings: { $gte: minListingsPerNeighborhood } } },
+    { $sort: { avgPrice: -1 } },
+    { $project: { _id: 0, neighborhood: '$_id', avgPrice: { $round: ['$avgPrice', 0] }, listings: 1 } }
+  ];
+}
+
+// Pipeline 3: price histogram. $bucket counts listings in equal-width price ranges;
+// anything above the last boundary lands in the "over" bucket.
+function histogramPipeline(city, boundaries) {
+  return [
+    { $match: { 'address.market': city } },
+    {
+      $bucket: {
+        groupBy: priceAsNumber,
+        boundaries,
+        default: 'over',
+        output: { listings: { $sum: 1 } }
+      }
+    }
+  ];
+}
+
+app.get('/api/insights/cities', async (req, res) => {
+  try {
+    const collection = await getListingsCollection();
+    const cities = await collection.aggregate([
+      { $match: { 'address.market': { $in: Object.keys(currencyByMarket) } } },
+      { $group: { _id: '$address.market', listings: { $sum: 1 } } },
+      { $sort: { listings: -1 } },
+      { $project: { _id: 0, city: '$_id', listings: 1 } }
+    ]).toArray();
+    return res.json({ cities });
+  } catch (error) {
+    return reportDatabaseError(res, 'Cities could not be loaded. Check the MongoDB settings in .env.', error);
+  }
+});
+
+app.get('/api/insights', async (req, res) => {
+  const city = req.query.city;
+  if (typeof city !== 'string' || !Object.hasOwn(currencyByMarket, city)) {
+    return res.status(400).json({ error: 'Choose one of the cities in the list.' });
+  }
+
+  try {
+    const collection = await getListingsCollection();
+    const summaryStages = citySummaryPipeline(city);
+    const [summary] = await collection.aggregate(summaryStages).toArray();
+    if (!summary) {
+      return res.status(404).json({ error: 'No listings found for that city.' });
+    }
+
+    const step = niceStep(summary.p90Price / (histogramBins - 2));
+    const boundaries = Array.from({ length: histogramBins + 1 }, (_, i) => i * step);
+    const neighborhoodStages = neighborhoodPipeline(city);
+    const histogramStages = histogramPipeline(city, boundaries);
+
+    const [neighborhoods, buckets] = await Promise.all([
+      collection.aggregate(neighborhoodStages).toArray(),
+      collection.aggregate(histogramStages).toArray()
+    ]);
+
+    // $bucket leaves out empty ranges; add them back as zero so the bars line up.
+    const countByStart = new Map(buckets.map(bucket => [bucket._id, bucket.listings]));
+    const histogram = boundaries.slice(0, -1).map(start => ({
+      min: start,
+      max: start + step,
+      listings: countByStart.get(start) || 0
+    }));
+    histogram.push({ min: boundaries.at(-1), max: null, listings: countByStart.get('over') || 0 });
+
+    return res.json({
+      city,
+      currency: currencyByMarket[city],
+      summary: { listings: summary.listings, avgPrice: summary.avgPrice, medianPrice: summary.medianPrice },
+      neighborhoods,
+      minListingsPerNeighborhood,
+      histogram,
+      pipelines: { summary: summaryStages, neighborhoods: neighborhoodStages, histogram: histogramStages }
+    });
+  } catch (error) {
+    return reportDatabaseError(res, 'Insights could not be loaded. Check the MongoDB settings in .env.', error);
+  }
+});
+
+app.get('/insights', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'insights.html'));
 });
 
 app.get('/trips', (req, res) => {

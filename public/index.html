@@ -14,7 +14,10 @@
         <span class="brand-mark" aria-hidden="true">C</span>
         <span>citystay</span>
       </a>
-      <a class="trips-link" href="/trips">My trip list <span aria-hidden="true">→</span></a>
+      <nav class="site-nav">
+        <a class="trips-link" href="/insights">City Insights</a>
+        <a class="trips-link" href="/trips">My Trip List <span aria-hidden="true">→</span></a>
+      </nav>
     </header>
 
     <main>
@@ -33,10 +36,11 @@
           <label class="price-field" for="max-price">
             <span class="price-heading">
               <span class="field-label">Max price per night</span>
-              <span id="price-value" class="price-value">$250</span>
+              <span id="price-value" class="price-value">20</span>
             </span>
-            <input id="max-price" name="maxPrice" type="range" min="0" max="1000" step="25" value="250">
-            <span class="range-ends"><span>$0</span><span>$1,000+</span></span>
+            <input id="max-price" name="maxPrice" type="range" min="0" max="30" step="2" value="20">
+            <span class="range-ends"><span>0</span><span>30</span></span>
+            <span class="field-label">Prices use each city's local currency. Search one city to compare like with like.</span>
           </label>
           <button class="search-button" type="submit">Search stays <span aria-hidden="true">→</span></button>
         </form>

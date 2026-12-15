@@ -403,3 +403,251 @@ h2 {
     gap: 12px;
   }
 }
+
+/* ---------- Navigation ---------- */
+.site-nav {
+  display: flex;
+  gap: 22px;
+}
+
+/* ---------- Insights page ---------- */
+.insights-controls {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) 1fr;
+  align-items: end;
+  gap: 28px;
+}
+
+#insights-city {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: white;
+  font: inherit;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stat-tile {
+  display: grid;
+  gap: 2px;
+}
+
+.stat-tile strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.7rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.stat-tile span {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.insights-status {
+  margin-top: 18px;
+}
+
+.chart-card {
+  margin-bottom: 32px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+}
+
+.chart-card h2 {
+  margin-bottom: 8px;
+}
+
+.chart-note {
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Horizontal bar chart */
+.hbar-chart {
+  display: grid;
+  gap: 2px;
+}
+
+.hbar-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 260px) 1fr 80px;
+  align-items: center;
+  gap: 14px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  font-size: 0.83rem;
+}
+
+.hbar-row:hover,
+.hbar-row:focus-visible {
+  outline: none;
+  background: #f1eee6;
+}
+
+.hbar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hbar-track {
+  height: 14px;
+}
+
+.hbar-bar {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: #35574e;
+}
+
+.hbar-value {
+  font-weight: 650;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Histogram */
+.histogram-bars {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: end;
+  gap: 2px;
+  height: 240px;
+  border-bottom: 1px solid #c9c8bf;
+}
+
+.histogram-column {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  border-radius: 4px 4px 0 0;
+}
+
+.histogram-column:hover .histogram-bar,
+.histogram-column:focus-visible .histogram-bar {
+  background: var(--accent);
+}
+
+.histogram-column:focus-visible {
+  outline: none;
+}
+
+.histogram-count {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.histogram-bar {
+  display: block;
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+  background: #35574e;
+}
+
+.histogram-axis {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.histogram-axis span {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Tooltip, tables and pipeline view */
+.chart-tooltip {
+  position: fixed;
+  z-index: 10;
+  display: grid;
+  gap: 2px;
+  max-width: 280px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  color: white;
+  background: var(--ink);
+  font-size: 0.78rem;
+  pointer-events: none;
+}
+
+.chart-tooltip[hidden] {
+  display: none;
+}
+
+.data-details {
+  margin-top: 18px;
+  font-size: 0.84rem;
+}
+
+.data-details summary {
+  color: var(--accent-dark);
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.data-details pre {
+  overflow-x: auto;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f1eee6;
+  font-size: 0.76rem;
+}
+
+.data-table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.data-table th {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+@media (max-width: 760px) {
+  .insights-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .hbar-row {
+    grid-template-columns: 110px 1fr 70px;
+  }
+
+  .histogram-count,
+  .histogram-axis span:nth-child(even) {
+    visibility: hidden;
+  }
+}

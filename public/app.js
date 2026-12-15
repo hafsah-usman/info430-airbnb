@@ -2,11 +2,14 @@ const resultCount = document.querySelector('#result-count');
 const statusMessage = document.querySelector('#status-message');
 const listingGrid = document.querySelector('#listing-grid');
 const tripsPage = document.body.dataset.page === 'trips';
+let listingsRequestId = 0;
+let priceChangeTimer;
 
-function formatPrice(price) {
+function formatPrice(price, currency = 'USD') {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'USD',
+    currency,
+    currencyDisplay: 'narrowSymbol',
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
   }).format(price);
@@ -52,7 +55,7 @@ function createListingCard(listing, isSavedPage = false) {
 
   const price = document.createElement('span');
   price.className = 'listing-price';
-  price.textContent = `${formatPrice(listing.price)} / night`;
+  price.textContent = `${formatPrice(listing.price, listing.currency)} / night`;
 
   meta.append(type, price);
   details.append(location, name, meta);
@@ -128,6 +131,8 @@ function showEmptyState(message) {
 
 async function loadListings(event) {
   event?.preventDefault();
+  clearTimeout(priceChangeTimer);
+  const requestId = ++listingsRequestId;
   const cityInput = document.querySelector('#city');
   const maxPriceInput = document.querySelector('#max-price');
   setStatus('Finding stays for you…');
@@ -141,6 +146,7 @@ async function loadListings(event) {
 
   try {
     const result = await requestJson(`/api/listings?${params}`);
+    if (requestId !== listingsRequestId) return;
     resultCount.textContent = `${result.listings.length} stays`;
     if (result.listings.length === 0) {
       setStatus('');
@@ -151,6 +157,7 @@ async function loadListings(event) {
     setStatus('');
     listingGrid.append(...result.listings.map(listing => createListingCard(listing)));
   } catch (error) {
+    if (requestId !== listingsRequestId) return;
     setStatus(error.message, true);
   }
 }
@@ -182,7 +189,9 @@ if (tripsPage) {
 
   maxPriceInput.addEventListener('input', () => {
     const price = Number(maxPriceInput.value);
-    priceValue.textContent = `${formatPrice(price)}${price === Number(maxPriceInput.max) ? '+' : ''}`;
+    priceValue.textContent = `${price.toLocaleString('en-US')}${price === Number(maxPriceInput.max) ? '+' : ''}`;
+    clearTimeout(priceChangeTimer);
+    priceChangeTimer = setTimeout(() => loadListings(), 250);
   });
   searchForm.addEventListener('submit', loadListings);
   loadListings();
